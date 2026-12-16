@@ -1,0 +1,12 @@
+{
+  "name": "discipline", "label": "Dark grind", "about": "Dark motivational kinetic type: words rise out of masks over a dusty spotlit black stage, red accent, slams, blackout before the drop.",
+  "bpm": 112,
+  "vars": {
+    "display": "Anton", "displayWeight": 400, "ui": "Inter Tight", "mono": "JetBrains Mono", "slamSize": 380, "riseSize": 230, "slamTrack": 0.005,
+    "css": { "ink": "#f3efe8", "accent": "#ff3045", "ghostA": "#ff2a3d", "ghostB": "#5fd1ff", "flash": "#ff3a4c", "grain": ".18", "vig": ".72", "ground": "#000" }
+  },
+  "background": { "type": "atmos", "dust": 150, "rayTurn": 5 },
+  "music": [ { "preset": "tension", "key": "Em", "gain": 0.5, "fadeIn": 0.3, "fadeOut": 0.06, "until": "drop-0.45b" }, { "preset": "phonk", "key": "Em", "gain": 0.8, "fadeIn": 0.003, "fadeOut": 0.9, "lift": 1.35, "from": "drop", "dropAt": "drop" } ],
+  "bgColors": ["#ff3045", "#ff7a2a", "#5a1020"],
+  "hit": { "shake": 16, "rot": 0.7, "decay": 0.24, "flash": 0.18, "rgb": 0, "punch": 0.04 }
+}

@@ -1,0 +1,443 @@
+{
+ "id": "discipline",
+ "title": "DISCIPLINE",
+ "prompt": "dark motivational kinetic text edit: 'nobody is coming to save you. so wake up. they sleep, you build. motivation fades - discipline.' tension build, blackout, phonk drop on the last word",
+ "pack": "discipline",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "bpm": 112,
+ "dur": 15.0,
+ "background": {
+  "type": "atmos",
+  "dust": 150,
+  "rayTurn": 5,
+  "seed": 4
+ },
+ "sound": {
+  "music": [
+   {
+    "preset": "tension",
+    "from": 0,
+    "to": "19.55b",
+    "key": "Em",
+    "gain": 0.5,
+    "fadeIn": 0.3,
+    "fadeOut": 0.06
+   },
+   {
+    "preset": "phonk",
+    "from": "20b",
+    "to": "end",
+    "key": "Em",
+    "dropAt": "20b",
+    "gain": 0.8,
+    "fadeIn": 0.003,
+    "fadeOut": 0.9,
+    "lift": 1.35
+   }
+  ],
+  "beds": [
+   {
+    "sound": "roomTone",
+    "gain": 0.12
+   }
+  ],
+  "sfx": [
+   {
+    "at": [
+     0,
+     "1b"
+    ],
+    "sound": "heartbeat",
+    "gain": 0.6
+   },
+   {
+    "at": [
+     "0.5b",
+     "0.75b",
+     "1b",
+     "1.25b",
+     "1.5b",
+     "1.75b",
+     "2.25b",
+     "2.5b",
+     "2.75b"
+    ],
+    "sound": "tick",
+    "gain": 0.18
+   },
+   {
+    "at": [
+     "2b",
+     "3b",
+     "12b",
+     "14b",
+     "16b"
+    ],
+    "sound": "whoosh",
+    "gain": 0.35
+   },
+   {
+    "at": [
+     "4b",
+     "8b",
+     "9b",
+     "14.1b"
+    ],
+    "sound": "impact",
+    "gain": 0.5
+   },
+   {
+    "at": "10b",
+    "sound": "boom",
+    "gain": 0.7
+   },
+   {
+    "at": "17.5b",
+    "sound": "glitch",
+    "gain": 0.4
+   },
+   {
+    "at": "17.5b",
+    "sound": "slam",
+    "gain": 0.35
+   },
+   {
+    "at": "18b",
+    "sound": "riser",
+    "params": {
+     "dur": 0.85
+    },
+    "gain": 0.5
+   },
+   {
+    "at": "20b",
+    "sound": "boom",
+    "gain": 0.85
+   },
+   {
+    "at": "20b",
+    "sound": "impact",
+    "gain": 0.6
+   }
+  ]
+ },
+ "layers": [
+  {
+   "type": "letterbox",
+   "keys": [
+    [
+     0,
+     0.085
+    ],
+    [
+     "19.5b",
+     0.085
+    ],
+    [
+     "20b",
+     0,
+     "step"
+    ],
+    [
+     "25b",
+     0,
+     "step"
+    ],
+    [
+     "26.5b",
+     0.07,
+     "expo.out"
+    ]
+   ]
+  },
+  {
+   "type": "push",
+   "from": 0,
+   "until": "19.55b",
+   "amount": 0.06,
+   "ease": "inOut"
+  },
+  {
+   "type": "push",
+   "from": "19b",
+   "until": "19.55b",
+   "amount": 0.05,
+   "ease": "in"
+  },
+  {
+   "type": "handheld",
+   "from": 0,
+   "until": "end",
+   "amp": 2.5,
+   "rot": 0.1,
+   "freq": 1.1
+  },
+  {
+   "type": "bgword",
+   "text": "ALONE",
+   "from": "1b",
+   "until": "8b",
+   "y": 0.5,
+   "size": 620,
+   "opacity": 0.07,
+   "travel": 380
+  },
+  {
+   "type": "kicker",
+   "text": "04:30 AM  \u2014  DAY 001",
+   "at": "0.5b",
+   "until": "7.6b",
+   "y": 0.2,
+   "size": 30,
+   "ls": 0.35,
+   "each": 0.06
+  },
+  {
+   "type": "rise",
+   "text": "NOBODY",
+   "at": "2b",
+   "until": "7.6b",
+   "y": 0.395,
+   "size": 230,
+   "exit": "rise",
+   "hit": {
+    "shake": 5,
+    "flash": 0,
+    "punch": 0.012
+   }
+  },
+  {
+   "type": "rise",
+   "text": "IS COMING",
+   "at": "3b",
+   "until": "7.6b",
+   "y": 0.5,
+   "size": 230,
+   "exit": "rise",
+   "hit": {
+    "shake": 5,
+    "flash": 0,
+    "punch": 0.012
+   }
+  },
+  {
+   "type": "rise",
+   "text": "TO *SAVE* YOU.",
+   "at": "4b",
+   "until": "7.6b",
+   "y": 0.605,
+   "size": 230,
+   "exit": "rise",
+   "hit": {
+    "shake": 12,
+    "flash": 0.12
+   }
+  },
+  {
+   "type": "slam",
+   "text": "SO",
+   "at": "8b",
+   "until": "9b",
+   "y": 0.46
+  },
+  {
+   "type": "slam",
+   "text": "WAKE",
+   "at": "9b",
+   "until": "10b",
+   "y": 0.46
+  },
+  {
+   "type": "slam",
+   "text": "UP.",
+   "at": "10b",
+   "until": "11.95b",
+   "y": 0.46,
+   "accent": true,
+   "hit": {
+    "shake": 24,
+    "flash": 0.4,
+    "punch": 0.06,
+    "decay": 0.36
+   }
+  },
+  {
+   "type": "strobe",
+   "target": "textlayer",
+   "from": "11b",
+   "until": "12b",
+   "rate": "0.25b",
+   "low": 0.1
+  },
+  {
+   "type": "bgword",
+   "text": "4:30 AM",
+   "from": "12b",
+   "until": "16b",
+   "y": 0.5,
+   "size": 520,
+   "opacity": 0.06,
+   "travel": 300
+  },
+  {
+   "type": "rise",
+   "text": "THEY SLEEP.",
+   "at": "12b",
+   "until": "15.7b",
+   "y": 0.42,
+   "size": 230,
+   "exit": "drop",
+   "drift": 0.03
+  },
+  {
+   "type": "rise",
+   "text": "YOU *BUILD.*",
+   "at": "14b",
+   "until": "15.7b",
+   "y": 0.53,
+   "size": 230,
+   "exit": "drop",
+   "hit": {
+    "shake": 14,
+    "flash": 0.15
+   }
+  },
+  {
+   "type": "rise",
+   "ref": "mot",
+   "text": "MOTIVATION",
+   "at": "16b",
+   "until": "19.55b",
+   "y": 0.45,
+   "size": 230,
+   "drift": 0.04
+  },
+  {
+   "type": "bar",
+   "at": "17.5b",
+   "until": "19.55b",
+   "y": 0.452,
+   "x0": 0.07,
+   "x1": 0.93,
+   "thick": 18,
+   "dur": 0.22,
+   "hit": {
+    "shake": 14,
+    "flash": 0.2,
+    "punch": 0.03
+   }
+  },
+  {
+   "type": "dim",
+   "target": "mot",
+   "at": "17.5b",
+   "to": 0.32
+  },
+  {
+   "type": "kicker",
+   "text": "FADES.",
+   "at": "18b",
+   "until": "19.55b",
+   "y": 0.55,
+   "size": 40,
+   "ls": 0.5,
+   "weight": 700,
+   "each": 0.05
+  },
+  {
+   "type": "strobe",
+   "target": "textlayer",
+   "from": "19b",
+   "until": "19.55b",
+   "rate": "0.125b",
+   "low": 0.15
+  },
+  {
+   "type": "fade",
+   "at": "19.55b",
+   "dur": 0.06,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "type": "fade",
+   "at": "20b",
+   "dur": 0.02,
+   "from": 1,
+   "to": 0
+  },
+  {
+   "type": "hit",
+   "at": "20b",
+   "shake": 34,
+   "rot": 1.5,
+   "decay": 0.45,
+   "flash": 0.95,
+   "rgb": 0,
+   "punch": 0.08
+  },
+  {
+   "type": "lockup",
+   "title": "DISCIPLINE.",
+   "at": "20b-0.14",
+   "stagger": 0,
+   "y": 0.43,
+   "size": 200,
+   "spec": "DAY 001 / 365",
+   "meta": [
+    "EVERY.",
+    "SINGLE.",
+    "DAY."
+   ],
+   "hit": false
+  },
+  {
+   "type": "hit",
+   "at": [
+    "21b",
+    "22b",
+    "23b",
+    "24b",
+    "25b",
+    "26b",
+    "27b"
+   ],
+   "shake": 6,
+   "rot": 0.25,
+   "decay": 0.16,
+   "flash": 0.06,
+   "rgb": 0,
+   "punch": 0.014
+  },
+  {
+   "type": "kicker",
+   "text": "\u2014 NO DAYS OFF \u2014",
+   "at": "24b",
+   "until": "end",
+   "y": 0.8,
+   "size": 30,
+   "ls": 0.45,
+   "each": 0.04
+  },
+  {
+   "type": "leak",
+   "from": "20b",
+   "until": "end",
+   "amount": 0.22,
+   "colors": [
+    "#ff3045",
+    "#ff7a2a",
+    "#5a1020"
+   ]
+  },
+  {
+   "type": "fade",
+   "at": "end-0.8",
+   "dur": 0.8
+  }
+ ]
+}

@@ -1,0 +1,257 @@
+{
+ "id": "midnight",
+ "title": "MIDNIGHT",
+ "template": "midnight",
+ "pack": "neon",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "bpm": 130,
+ "dur": 14.7667,
+ "about": "3D car edit: black supercar in a neon studio and a tunnel run, phonk drop at 8 beats. Words land on fixed beats.",
+ "layers": [
+  {
+   "type": "hud",
+   "from": 0,
+   "until": "8b",
+   "bl": "NIGHT DRIVE",
+   "br": "ISO 3200 \u00b7 35MM",
+   "clock0": 3725,
+   "slot": "hud"
+  },
+  {
+   "type": "handheld",
+   "from": 0,
+   "until": "8b",
+   "amp": 3,
+   "rot": 0.12
+  },
+  {
+   "type": "letterbox",
+   "keys": [
+    [
+     0,
+     0.1
+    ],
+    [
+     "7.5b",
+     0.1
+    ],
+    [
+     "8b-0.1",
+     0.14,
+     "power2.in"
+    ],
+    [
+     "8b",
+     0,
+     "step"
+    ],
+    [
+     "25b",
+     0,
+     "step"
+    ],
+    [
+     "26.5b",
+     0.075,
+     "expo.out"
+    ]
+   ]
+  },
+  {
+   "type": "jp",
+   "text": "\u771f\u591c\u4e2d",
+   "at": "1b",
+   "until": "8b",
+   "x": 0.885,
+   "y": 0.34,
+   "size": 46
+  },
+  {
+   "type": "cine",
+   "text": "MIDNIGHT",
+   "at": "3.3b",
+   "until": "8b",
+   "y": 0.25,
+   "size": 112,
+   "sub": "NIGHT DRIVE  \u00b7  EP.01",
+   "slot": "cine"
+  },
+  {
+   "type": "strobe",
+   "target": "textlayer",
+   "from": "7b",
+   "until": "8b",
+   "rate": "0.25b",
+   "low": 0.08
+  },
+  {
+   "type": "push",
+   "from": "6b",
+   "until": "8b",
+   "amount": 0.07,
+   "ease": "in"
+  },
+  {
+   "type": "hit",
+   "at": "8b",
+   "shake": 30,
+   "rot": 1.4,
+   "decay": 0.42,
+   "flash": 0.5,
+   "rgb": 26,
+   "punch": 0.07
+  },
+  {
+   "type": "slam",
+   "text": "WE",
+   "at": "8b",
+   "until": "10b",
+   "y": 0.27,
+   "hit": {
+    "flash": 0
+   },
+   "slot": "w1"
+  },
+  {
+   "type": "slam",
+   "text": "DON'T",
+   "at": "10b",
+   "until": "11.45b",
+   "y": 0.24,
+   "exit": "whip",
+   "slot": "w2"
+  },
+  {
+   "type": "counter",
+   "at": "12b",
+   "until": "14b",
+   "from": 140,
+   "to": 312,
+   "unit": "KM/H",
+   "label": "TOP SPEED",
+   "y": 0.25,
+   "size": 300,
+   "countDur": "1.6b",
+   "ticks": [
+    "0",
+    "100",
+    "200",
+    "300"
+   ],
+   "slot": "counter"
+  },
+  {
+   "type": "slam",
+   "text": "BRAKE.",
+   "at": "14b",
+   "until": "15.55b",
+   "y": 0.25,
+   "accent": true,
+   "hit": {
+    "rgb": 24
+   },
+   "slot": "w3"
+  },
+  {
+   "type": "slam",
+   "text": "WE",
+   "at": "16b",
+   "until": "18b",
+   "y": 0.27,
+   "slot": "w4"
+  },
+  {
+   "type": "slam",
+   "text": "OWN",
+   "at": "18b",
+   "until": "19.45b",
+   "y": 0.25,
+   "exit": "whip",
+   "slot": "w5"
+  },
+  {
+   "type": "slam",
+   "text": "THE",
+   "at": "20b",
+   "until": "21.3b",
+   "y": 0.26,
+   "slot": "w6"
+  },
+  {
+   "type": "slam",
+   "text": "NIGHT.",
+   "at": "22b",
+   "until": "22.9b",
+   "y": 0.25,
+   "accent": true,
+   "hit": {
+    "shake": 26,
+    "rgb": 24,
+    "flash": 0.4
+   },
+   "slot": "w7"
+  },
+  {
+   "type": "hit",
+   "at": [
+    "9b",
+    "11b",
+    "13b",
+    "15b",
+    "17b",
+    "19b",
+    "21b",
+    "23b"
+   ],
+   "shake": 7,
+   "rot": 0.3,
+   "decay": 0.18,
+   "flash": 0,
+   "rgb": 6,
+   "punch": 0.018
+  },
+  {
+   "type": "lockup",
+   "title": "MIDNIGHT",
+   "at": "25b-0.385",
+   "y": 0.22,
+   "size": 230,
+   "spec": "V12 \u00b7 6.5L \u00b7 789HP \u00b7 0-100 2.9S",
+   "meta": [
+    "EP.01",
+    "NIGHT DRIVE"
+   ],
+   "slot": "title"
+  },
+  {
+   "type": "jp",
+   "text": "\u771f\u591c\u4e2d\u306e\u8d70\u308a",
+   "at": "26b",
+   "until": "end",
+   "x": 0.915,
+   "y": 0.47,
+   "size": 38,
+   "opacity": 0.85
+  },
+  {
+   "type": "leak",
+   "from": "25.5b",
+   "until": "end",
+   "amount": 0.14,
+   "colors": [
+    "#b0127e",
+    "#0a7f9a",
+    "#a8401a"
+   ]
+  },
+  {
+   "type": "fade",
+   "at": "end-0.9",
+   "dur": 0.9
+  }
+ ]
+}
