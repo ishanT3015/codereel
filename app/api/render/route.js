@@ -1,6 +1,7 @@
 import { Sandbox } from '@vercel/sandbox';
 import { validatePlan } from '../../../engine/validate.mjs';
 import { compilePlan } from '../../../engine/compile.mjs';
+import { rulesDirector, carTemplate } from '../../../engine/director/rules.mjs';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -8,9 +9,14 @@ export const maxDuration = 60;
 import fs from 'node:fs';
 import path from 'node:path';
 
+// quick checks: /api/render?example=discipline, or /api/render?prompt=stay%20hungry&style=auto&seconds=15
 export async function GET(req) {
-  const ex = new URL(req.url).searchParams.get('example');
-  if (!ex || !/^[a-z-]+$/.test(ex)) return Response.json({ error: 'use ?example=discipline' }, { status: 400 });
+  const q = new URL(req.url).searchParams, ex = q.get('example'), prompt = q.get('prompt');
+  if (prompt) {
+    const style = q.get('style') || 'auto', seconds = Number(q.get('seconds')) || 15;
+    return start(style === 'car' ? carTemplate(prompt) : rulesDirector({ prompt, style, seconds }));
+  }
+  if (!ex || !/^[a-z-]+$/.test(ex)) return Response.json({ error: 'use ?example=discipline or ?prompt=…' }, { status: 400 });
   const plan = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'engine/examples', ex + '.json'), 'utf8'));
   return start(plan);
 }

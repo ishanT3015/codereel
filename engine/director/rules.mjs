@@ -169,27 +169,30 @@ export function rulesDirector({ prompt = '', style = 'auto', seconds = 15 } = {}
       b = end + 0.4;
     }
   };
-  let usedSlams = false;
-  for (const sentence of script) {
-    if (b - 2 > budget) break;
-    const ws = words(sentence);
-    if (ws.length <= 3 && ws.every((w) => w.length <= 8)) {
+  const placeSlams = (ws) => {
       ws.forEach((w, i) => {
         const last = i === ws.length - 1;
         L.push({ type: 'slam', text: w, at: at(b), until: at(b + (last ? 1.5 : 1)), y: 0.46, accent: last && (POWER.test(w) || /[.!?]$/.test(w)), hit: last ? { shake: 22, flash: 0.35, punch: 0.06, decay: 0.34 } : undefined });
         sfx.push({ at: at(b), sound: last ? 'boom' : 'impact', gain: last ? 0.6 : 0.5 });
         b += 1;
       });
-      usedSlams = true;
       b += 0.5;
-    } else {
-      placeRise(linesOf(sentence));
-    }
+  };
+  let usedSlams = false;
+  for (const sentence of script) {
+    if (b - 2 > budget) break;
+    const ws = words(sentence);
+    if (ws.length <= 3 && ws.every((w) => w.length <= 8)) { placeSlams(ws); usedSlams = true; }
+    else placeRise(linesOf(sentence));
   }
   // short script: the reel would end long before the length you asked for, so say it
   // again as one stacked line before the drop (the finale below fills the rest)
   const T = seconds / beat, target = Math.max(8, Math.floor((T - 8) / 4) * 4);
-  if (usedSlams && words(script.join(' ')).length <= 6 && b + 2 < target - 2) placeRise(chunk(words(script.join(' ')), 3, 16).slice(0, 3));
+  const all = words(script.join(' ')), short = all.length <= 6;
+  if (short && b + 2 < target - 2) {
+    if (usedSlams) placeRise(chunk(all, 3, 16).slice(0, 3));
+    else placeSlams(all.slice(0, 4).map((w) => w.replace(/^\*|\*$/g, '')));
+  }
   // build-up, blackout, drop on the next bar line
   let drop = Math.ceil((b + 2) / 4) * 4;
   if (drop < target && target - (b + 2) <= 4) drop = target; // a short wait before the drop builds tension; a long one is dead air
@@ -203,7 +206,7 @@ export function rulesDirector({ prompt = '', style = 'auto', seconds = 15 } = {}
   const total = Math.max(drop + 8, Math.round(T)); // the finale runs on until the length you asked for
   // a long finale with a short script would be one title sitting still for many seconds:
   // every 8 beats the words slam back in, then the title lands again
-  const rw = usedSlams ? words(script.join(' ')).slice(0, 4) : [];
+  const rw = (short ? all : words(final.title)).slice(0, 4);
   const lockAt = [`${drop}b-0.14`], lockUntil = [];
   for (let cur = drop; rw.length && total - cur > 14; ) {
     const r0 = cur + 8;
