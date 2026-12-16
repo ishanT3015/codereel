@@ -66,8 +66,10 @@ export async function renderBlenderPart({ plan, job, part, parts, shots }, { sta
   const out = path.join(work, 'final.mp4');
   if (vo) {
     fs.writeFileSync(path.join(work, 'story.md'), '## Script\n' + plan.script + '\n');
+    const shotsPath = path.join(work, 'shots.json'); // the assembler wants the list of shots, not the whole spec
+    fs.writeFileSync(shotsPath, JSON.stringify(spec.shots));
     const look = id === 'blocky-town' ? ['--color', 'F5D547', '--words', '1', '--ypos', '0.62'] : [];
-    await run('python3', [path.join(kit, 'scripts/assemble.py'), '--clips', clips, '--vo', vo, '--script', path.join(work, 'story.md'), '--shots', specPath, '--out', out, ...look]);
+    await run('python3', [path.join(kit, 'scripts/assemble.py'), '--clips', clips, '--vo', vo, '--script', path.join(work, 'story.md'), '--shots', shotsPath, '--out', out, ...look]);
   } else {
     const listFile = path.join(work, 'list.txt');
     fs.writeFileSync(listFile, fs.readdirSync(clips).filter((f) => f.endsWith('.mp4')).sort().map((f) => `file '${path.join(clips, f)}'`).join('\n'));
