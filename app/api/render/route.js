@@ -34,10 +34,54 @@ export async function GET(req) {
   } catch (e) { return Response.json({ error: String(e?.message || e).slice(0, 400) }, { status: 500 }); }
 }
 
+// split shots into n groups with about the same number of frames each
+function groups(shots, n) {
+  const g = Array.from({ length: n }, () => ({ ids: [], load: 0 }));
+  shots.map((s, i) => [i + 1, Number(s.duration) || 2]).sort((a, b) => b[1] - a[1]).forEach(([k, d]) => {
+    const tgt = g.slice().sort((a, b) => a.load - b.load)[0]; tgt.ids.push(k); tgt.load += d;
+  });
+  return g.map((x) => x.ids.sort((a, b) => a - b));
+}
+
+async function makeServer(name, kind, minutes, snap, gitSource) {
+  const base = { name, persistent: false, resources: { vcpus: 4 }, timeout: minutes * 60 * 1000 };
+  try { return { sb: await Sandbox.create({ ...base, source: snap ? { type: 'snapshot', snapshotId: snap } : gitSource }), fromSnap: !!snap }; }
+  catch (e) { if (!snap) throw e; return { sb: await Sandbox.create({ ...base, source: gitSource }), fromSnap: false }; }
+}
+
+async function launch(sb, fromSnap, payload, env, app) {
+  await sb.mkDir('/vercel/job').catch(() => {});
+  await sb.writeFiles([
+    { path: '/vercel/job/plan.json', content: Buffer.from(JSON.stringify(payload)) },
+    { path: '/vercel/job/status.json', content: Buffer.from(JSON.stringify({ state: fromSnap ? 'starting' : 'setting up', pct: 0, at: Date.now() })) },
+  ]);
+  const update = `cd ${app} && (git fetch -q --depth 1 origin main && git reset -q --hard origin/main) > /vercel/job/update.log 2>&1; `;
+  const script = `${fromSnap ? update : `bash ${app}/worker/setup.sh > /vercel/job/setup.log 2>&1 && `}cd ${app} && node worker/job.mjs /vercel/job > /vercel/job/job.log 2>&1`;
+  await sb.runCommand({ cmd: 'bash', args: ['-lc', script], env, detached: true });
+}
+
+async function startBlender(plan, id, snap, gitSource, app, env) {
+  const shots = plan.spec.shots || [];
+  const want = Math.max(1, Math.min(6, shots.length));
+  const made = [];
+  for (let k = 0; k < want; k++) {
+    try { made.push(await makeServer(`${id}-p${k}`, 'blender', MINUTES.blender, snap, gitSource)); }
+    catch (e) { if (!made.length) throw e; break; } // plan limits: use the servers we got
+  }
+  const parts = made.length, g = groups(shots, parts);
+  await Promise.all(made.map(({ sb, fromSnap }, k) => launch(sb, fromSnap, { plan, job: id, part: k, parts, shots: g[k] }, env, app)));
+  return Response.json({ id: `${id}-b${parts}`, kind: 'blender', parts });
+}
+
 async function start(plan) {
   const bad = check(plan);
   if (bad) return Response.json({ error: bad }, { status: 409 });
   const kind = STYLE[plan.style].kind;
+  if (kind === 'blender') {
+    const id = `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const gitSource = { type: 'git', url: process.env.WORKER_REPO || 'https://github.com/ishanT3015/codereel.git', depth: 1 };
+    return startBlender(plan, id, process.env.WORKER_SNAPSHOT_ID, gitSource, process.env.WORKER_DIR || '/vercel/sandbox', { BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || '', CODEREEL_ROOT: process.env.WORKER_DIR || '/vercel/sandbox' });
+  }
   const snap = process.env.WORKER_SNAPSHOT_ID;
   const app = process.env.WORKER_DIR || '/vercel/sandbox';
   const id = `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;

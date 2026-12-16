@@ -1,187 +1,252 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { STYLES, STYLE, KIND_LABEL } from '../lib/styles.mjs';
+import { synth } from '../kits/_canvas/sound.mjs';
 
-const STYLES = [['auto', 'Auto'], ['discipline', 'Dark grind'], ['neon', 'Neon night'], ['clean', 'Clean minimal'], ['luxe', 'Black & gold'], ['car', '3D car']];
-const LENGTHS = [12, 15, 20, 25];
-const EXAMPLES = [
-  'dark gym edit: "Nobody is coming to save you. Wake up. They sleep, you build. Discipline."',
-  'neon night drive edit about chasing your dreams at 2am',
-  'money mindset edit for young entrepreneurs',
-  'clean minimal launch reel for my new app called Pranayam Pro',
-  '"We never stop. We own the road. Legends."',
-];
-const ICON = { slam: 'SLAM', rise: 'LINE', lockup: 'END', kicker: 'LABEL', counter: 'COUNT', cine: 'TITLE', bar: 'STRIKE', bgword: 'BG' };
+const LENGTHS = [20, 30, 45, 60];
+const DIRECTOR = { ai: 'AI director', rules: 'Built-in rules', sample: 'Style sample', off: 'AI director off' };
+const RENDER_TIME = { canvas: 'about a minute', blender: '10–40 minutes (Blender on CPU)', ai: 'a few minutes' };
 
-function beatsToSec(v, bpm) {
-  if (typeof v === 'number') return v;
-  let t = 0;
-  for (const term of String(v || '').match(/[+-]?[^+-]+/g) || []) {
-    const s = term[0] === '-' ? -1 : 1, b = term.replace(/^[+-]/, '');
-    t += s * (b.endsWith('b') ? parseFloat(b) * 60 / bpm : parseFloat(b) || 0);
-  }
-  return t;
-}
-
-export default function Home() {
-  const [prompt, setPrompt] = useState('');
-  const [style, setStyle] = useState('auto');
-  const [seconds, setSeconds] = useState(15);
-  const [phase, setPhase] = useState('idle');
-  const [plan, setPlan] = useState(null);
-  const [info, setInfo] = useState(null);
-  const [html, setHtml] = useState('');
-  const [err, setErr] = useState('');
-  const [t, setT] = useState({ t: 0, dur: 1 });
+// Live preview for code-drawn kits: the kit's own engine runs in a same-origin iframe and we draw
+// frames from here, clocked by the audio so picture and sound stay together.
+function CanvasPlayer({ style, spec }) {
+  const frame = useRef(null);
+  const [doc, setDoc] = useState('');
+  const [dur, setDur] = useState(0);
+  const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [job, setJob] = useState(null);
-  const [edit, setEdit] = useState(false);
-  const [json, setJson] = useState('');
-  const frame = useRef(null), box = useRef(null);
-  const [scale, setScale] = useState(0.33);
+  const [err, setErr] = useState('');
+  const A = useRef({ ctx: null, buf: null, src: null, startAt: 0, offset: 0, raf: 0, G: null });
 
   useEffect(() => {
-    const ro = new ResizeObserver(() => box.current && setScale(box.current.clientWidth / 1080));
-    if (box.current) ro.observe(box.current);
-    const onMsg = (e) => {
-      const d = e.data || {};
-      if (d.cr === 'time') setT({ t: d.t, dur: d.dur });
-      if (d.cr === 'ended') setPlaying(false);
-    };
-    window.addEventListener('message', onMsg);
-    return () => { ro.disconnect(); window.removeEventListener('message', onMsg); };
-  }, []);
+    let off = false;
+    setDur(0); setT(0); setPlaying(false); setErr('');
+    stop();
+    (async () => {
+      const html = await (await fetch(`/kits/${style.id}/engine/index.html`)).text();
+      const fonts = [400, 700, 800, 900].map((w) => `@font-face{font-family:"Inter";font-weight:${w};src:url("/kits/_fonts/inter-latin-${w}-normal.woff2")}`).join('');
+      const d = html
+        .replace('<head>', `<head><base href="/kits/${style.id}/engine/">`)
+        .replace('</head>', `<style>${fonts}html,body{height:100%;overflow:hidden;background:#000}canvas{width:100%!important;height:100%!important;object-fit:contain}</style></head>`)
+        .replace('<script src="spec.js"></script>', `<script>window.SPEC=${JSON.stringify(spec).replace(/</g, '\\u003c')};</script>`);
+      if (!off) setDoc(d);
+    })().catch((e) => setErr(String(e)));
+    return () => { off = true; stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [style.id, spec]);
 
-  async function compose(p) {
-    setPhase('composing');
-    const r = await fetch('/api/compose', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: p }) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'Preview failed');
-    setPlan(j.plan); setJson(JSON.stringify(j.plan, null, 1)); setHtml(j.html); setPlaying(false); setT({ t: 0, dur: j.dur });
-    setPhase('ready');
+  function stop() {
+    const a = A.current;
+    cancelAnimationFrame(a.raf);
+    try { a.src && a.src.stop(); } catch {}
+    a.src = null;
   }
-
-  async function make() {
-    if (!prompt.trim()) return;
-    setErr(''); setJob(null); setPhase('planning');
-    try {
-      const r = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, style, seconds }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'Director failed');
-      setInfo({ director: j.director, note: j.note });
-      await compose(j.plan);
-    } catch (e) { setErr(String(e.message || e)); setPhase('idle'); }
+  async function onLoad() {
+    const w = frame.current?.contentWindow;
+    for (let i = 0; i < 100 && w && !w[style.global]; i++) await new Promise((r) => setTimeout(r, 50));
+    const G = w && w[style.global];
+    if (!G) { setErr('The style engine did not start for this plan.'); return; }
+    try { await w.document.fonts.ready; } catch {}
+    A.current.G = G; A.current.buf = null; A.current.offset = 0;
+    setDur(G.duration);
+    G.draw(Math.min(1.2, G.duration / 2));
   }
-
-  function play() {
-    frame.current?.contentWindow?.postMessage({ cr: 'play', from: 0 }, '*');
+  function ensureAudio() {
+    const a = A.current;
+    if (!a.ctx) a.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!a.buf && a.G) {
+      const samples = synth(style.id, a.G.events || [], a.G.duration, 44100, { music: !spec?.music });
+      a.buf = a.ctx.createBuffer(1, samples.length, 44100);
+      a.buf.copyToChannel(samples, 0);
+    }
+  }
+  function tick() {
+    const a = A.current;
+    const now = a.ctx.currentTime - a.startAt;
+    if (now >= dur) { a.G.draw(dur - 0.001); setT(dur); setPlaying(false); stop(); a.offset = 0; return; }
+    a.G.draw(now); setT(now);
+    a.raf = requestAnimationFrame(tick);
+  }
+  async function play(from) {
+    const a = A.current;
+    if (!a.G) return;
+    ensureAudio();
+    await a.ctx.resume();
+    stop();
+    const off = from ?? a.offset;
+    a.src = a.ctx.createBufferSource(); a.src.buffer = a.buf; a.src.connect(a.ctx.destination); a.src.start(0, off);
+    a.startAt = a.ctx.currentTime - off;
     setPlaying(true);
+    a.raf = requestAnimationFrame(tick);
   }
+  function pause() { const a = A.current; a.offset = a.ctx ? a.ctx.currentTime - a.startAt : 0; stop(); setPlaying(false); }
+  function seek(v) { const a = A.current; a.offset = v; setT(v); if (playing) play(v); else a.G && a.G.draw(v); }
 
-  async function renderMp4() {
-    if (!plan) return;
-    setErr(''); setJob({ state: 'sending', pct: 0 });
+  return (
+    <div>
+      <div className="phone">
+        {doc ? <iframe ref={frame} srcDoc={doc} onLoad={onLoad} title="preview" /> : <div className="empty">Loading preview…</div>}
+      </div>
+      {err && <div className="note">{err}</div>}
+      <div className="ctrl">
+        <button className="play" onClick={() => (playing ? pause() : play())} disabled={!dur}>{playing ? '❚❚' : '▶'}</button>
+        <input type="range" min={0} max={dur || 1} step={0.01} value={t} onChange={(e) => seek(+e.target.value)} />
+        <span className="muted" style={{ minWidth: 70, textAlign: 'right' }}>{t.toFixed(1)} / {dur.toFixed(1)}s</span>
+      </div>
+    </div>
+  );
+}
+
+function PlanView({ plan }) {
+  const st = STYLE[plan.style];
+  if (st.kind === 'canvas') return null;
+  const shots = st.kind === 'blender' ? plan.spec?.shots || [] : plan.shots || [];
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      {plan.title && <h2>{plan.title}</h2>}
+      {plan.script && <><div className="label">Script</div><div className="story">{plan.script}</div></>}
+      {!!shots.length && (
+        <>
+          <div className="label">{shots.length} shots</div>
+          <ul className="shots">
+            {shots.map((s, i) => (
+              <li key={i}><b>{String(i + 1).padStart(2, '0')}</b> {st.kind === 'blender' ? `${s.set || ''} · ${(s.cast || []).map((c) => c.who).join(', ')} · ${s.camera?.type || ''} · ${s.duration || ''}s` : `${s.line || ''} — ${String(s.image_prompt || '').slice(0, 110)}…`}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Page() {
+  const [styleId, setStyleId] = useState('bite-force');
+  const st = STYLE[styleId];
+  const [prompt, setPrompt] = useState('');
+  const [secs, setSecs] = useState(30);
+  const [plan, setPlan] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [job, setJob] = useState(null);
+  const [showJson, setShowJson] = useState(false);
+  const poll = useRef(0);
+
+  useEffect(() => () => clearTimeout(poll.current), []);
+  function pick(id) { setStyleId(id); setPlan(null); setJob(null); setError(''); clearTimeout(poll.current); }
+
+  async function make(useSample = false) {
+    setBusy(true); setError(''); setPlan(null); setJob(null); clearTimeout(poll.current);
+    try {
+      const r = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ style: styleId, prompt: useSample ? '' : prompt, seconds: secs, useSample }) });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || 'Could not make a plan');
+      setPlan(j);
+    } catch (e) { setError(String(e.message || e)); }
+    setBusy(false);
+  }
+  async function render() {
+    setError(''); setJob({ state: 'starting', pct: 0 });
     try {
       const r = await fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'Render failed to start');
-      setJob({ id: j.id, state: 'starting', pct: 1 });
-      const t0 = Date.now();
-      while (true) {
-        await new Promise((res) => setTimeout(res, 3000));
-        const s = await fetch(`/api/render/${j.id}`).then((x) => x.json()).catch(() => null);
-        if (!s) continue;
-        setJob({ id: j.id, ...s, elapsed: Math.round((Date.now() - t0) / 1000) });
-        if (['done', 'error', 'gone'].includes(s.state)) break;
-      }
-    } catch (e) { setErr(String(e.message || e)); setJob(null); }
+      if (!r.ok || j.error) throw new Error(j.error || 'Render did not start');
+      const id = j.id;
+      const step = async () => {
+        try {
+          const s = await (await fetch(`/api/render/${id}`)).json();
+          setJob(s);
+          if (s.state === 'done' || s.state === 'error' || s.state === 'gone') return;
+        } catch {}
+        poll.current = setTimeout(step, 3000);
+      };
+      step();
+    } catch (e) { setError(String(e.message || e)); setJob(null); }
   }
 
-  async function applyJson() {
-    try { await compose(JSON.parse(json)); setEdit(false); } catch (e) { setErr('Plan error: ' + (e.message || e)); }
-  }
-
-  const busy = phase === 'planning' || phase === 'composing';
-  const outline = (plan?.layers || []).filter((l) => ICON[l.type]).map((l) => ({ k: ICON[l.type], txt: l.text || l.title || (l.type === 'counter' ? `${l.from} → ${l.to} ${l.unit || ''}` : ''), at: beatsToSec(l.at ?? l.from, plan.bpm) })).sort((a, b) => a.at - b.at);
+  const canRender = plan && !plan.needsAI && (st.kind !== 'ai' || plan.shots?.length);
+  const GRAD = { canvas: 'linear-gradient(135deg,#1f3b2c,#0f1a14)', blender: 'linear-gradient(135deg,#1d2f4a,#0e1522)', ai: 'linear-gradient(135deg,#4a3a12,#1d160a)' };
+  const thumbs = useMemo(() => Object.fromEntries(STYLES.map((s) => [s.id, s.thumb ? `url(/thumbs/${s.id}.jpg)` : GRAD[s.kind]])), []);
 
   return (
     <main className="wrap">
       <div className="top">
         <div className="logo">CODE<b>REEL</b></div>
-        <div className="tag">Type an idea. Get a full-code edit. No AI video, no footage — every frame is code.</div>
+        <div className="tag">Pick a style. Type an idea. Get a finished short.</div>
       </div>
-      <div className="grid">
-        <section className="card">
-          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={'What’s the edit? Give a topic, or your exact words in quotes.\ne.g. dark gym edit: "Nobody is coming to save you. Wake up."'} />
-          <div className="ex" style={{ marginTop: 8 }}>Try: {EXAMPLES.map((x, i) => <button key={i} onClick={() => { setPrompt(x); if (i === 4) setStyle('car'); }}>{['gym', 'neon', 'money', 'launch', '3D car'][i]}</button>)}</div>
-          <div className="label">Style</div>
-          <div className="chips">{STYLES.map(([k, v]) => <button key={k} className={'chip' + (style === k ? ' on' : '')} onClick={() => setStyle(k)}>{v}</button>)}</div>
-          <div className="label">Length</div>
-          <div className="chips">{LENGTHS.map((s) => <button key={s} className={'chip' + (seconds === s ? ' on' : '')} onClick={() => setSeconds(s)}>{s}s</button>)}</div>
-          <button className="go" disabled={busy || !prompt.trim()} onClick={make}>{phase === 'planning' ? 'Directing…' : phase === 'composing' ? 'Building preview…' : 'Make it'}</button>
-          {err && <div className="err">{err}</div>}
-          {info && plan && (
-            <div className="note">
-              <span className="badge">{info.director === 'ai' ? 'AI director' : info.director.startsWith('template') ? '3D template' : 'Built-in director'}</span>
-              {plan.pack} · {plan.bpm} bpm · {Number(t.dur || plan.dur).toFixed(1)}s
-              {info.director !== 'ai' && !info.director.startsWith('template') && <div style={{ marginTop: 6 }}>The AI director is off, so the built-in one wrote this from fixed rules. Switch on AI Gateway in Vercel to get fully custom edits for any prompt.</div>}
+
+      <div className="label">Styles</div>
+      <div className="styles">
+        {STYLES.map((s) => (
+          <button key={s.id} className={`sc${s.id === styleId ? ' on' : ''}`} onClick={() => pick(s.id)}>
+            <div className="th" style={{ backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.75)), ${thumbs[s.id]}` }}>
+              <span className="ph">{s.name}</span>
             </div>
-          )}
-          {plan && (
-            <>
-              <div className="outline">{outline.map((o, i) => <div className="oi" key={i}><i>{o.k}</i><b>{o.txt}</b><span>{o.at.toFixed(1)}s</span></div>)}</div>
-              <div className="row">
-                <button className="btn primary" disabled={!!job && !['done', 'error', 'gone'].includes(job.state)} onClick={renderMp4}>Render MP4</button>
-                <button className="btn" onClick={() => setEdit(!edit)}>{edit ? 'Close plan' : 'Edit plan'}</button>
-                <button className="btn" disabled={busy} onClick={make}>New take</button>
+            <span className={`badge ${s.kind}`}>{KIND_LABEL[s.kind]}</span>
+            <div className="meta"><div className="bl">{s.blurb}</div></div>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid">
+        <section>
+          <div className="card">
+            <h2>{st.name}</h2>
+            <div className="muted">{st.blurb}</div>
+            <div className="label">Your idea</div>
+            <textarea value={prompt} placeholder={`e.g. ${st.placeholder}`} onChange={(e) => setPrompt(e.target.value)} />
+            <div className="label">Length</div>
+            <div className="chips">{LENGTHS.map((n) => <button key={n} className={`chip${secs === n ? ' on' : ''}`} onClick={() => setSecs(n)}>{n}s</button>)}</div>
+            <button className="go" disabled={busy || !prompt.trim()} onClick={() => make(false)}>{busy ? 'Writing…' : 'Make it'}</button>
+            <div className="row">
+              <button className="ghost" onClick={() => make(true)} disabled={busy}>Show this style's sample</button>
+              <span className="muted">Render time: {RENDER_TIME[st.kind]}</span>
+            </div>
+            {error && <div className="note">{error}</div>}
+            {plan && (
+              <div className={`note${plan.needsAI ? '' : ' ok'}`}>
+                <span className={`dir ${plan.director}`}>{DIRECTOR[plan.director] || plan.director}</span>
+                {plan.note || (plan.director === 'ai' ? 'Written for your prompt by the AI director.' : '')}
               </div>
-              {edit && (
-                <>
-                  <textarea className="json" value={json} onChange={(e) => setJson(e.target.value)} spellCheck={false} />
-                  <div className="row"><button className="btn primary" onClick={applyJson}>Apply changes</button></div>
-                </>
-              )}
-              {job && (
-                <div className="prog">
-                  <div className="bar"><i style={{ width: `${job.pct || 0}%` }} /></div>
-                  <div className="txt">{job.state === 'done' ? `done in ${job.secs || job.elapsed}s` : job.state === 'error' ? 'render failed' : `${job.state}… ${job.pct || 0}%${job.elapsed ? ` · ${job.elapsed}s` : ''}`}</div>
-                  {job.state === 'error' && <div className="err">{job.message}{job['job.log'] ? '\n' + job['job.log'] : ''}</div>}
-                  {job.state === 'gone' && <div className="err">{job.message}</div>}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-        <section className="stage">
-          <div className="phone" ref={box}>
-            {job?.state === 'done' && job.url ? (
-              <video src={job.url} controls autoPlay playsInline loop />
-            ) : html ? (
-              <>
-                <iframe ref={frame} srcDoc={html} title="preview" style={{ transform: `scale(${scale})` }} />
-                {!playing && <button className="play" onClick={play} aria-label="Play"><span /></button>}
-              </>
-            ) : (
-              <div className="empty">{busy ? 'DIRECTING YOUR EDIT…' : 'YOUR EDIT SHOWS UP HERE'}</div>
             )}
           </div>
-          {html && !(job?.state === 'done') && (
-            <>
-              <div className="scrub"><i style={{ width: `${Math.min(100, (t.t / (t.dur || 1)) * 100)}%` }} /></div>
-              <div className="ctl">
-                <button className="btn" onClick={play}>{playing ? 'Restart' : 'Play'}</button>
-                <button className="btn" onClick={() => { frame.current?.contentWindow?.postMessage({ cr: 'pause' }, '*'); setPlaying(false); }}>Pause</button>
-              </div>
-            </>
+          {plan && !plan.needsAI && <PlanView plan={plan} />}
+          {plan && !plan.needsAI && (plan.spec || plan.shots) && (
+            <div className="row">
+              <button className="ghost" onClick={() => setShowJson((v) => !v)}>{showJson ? 'Hide plan' : 'Show plan JSON'}</button>
+            </div>
           )}
-          {job?.state === 'done' && job.url && (
-            <>
-              <a className="dl" href={job.url} download>Download MP4</a>
-              <div className="row"><button className="btn" onClick={() => setJob(null)}>Back to preview</button></div>
-            </>
+          {showJson && plan && <pre className="json">{JSON.stringify(plan.spec || plan.shots, null, 2)}</pre>}
+        </section>
+
+        <section>
+          {job?.state === 'done' && job.url ? (
+            <div className="phone"><video src={job.url} controls autoPlay playsInline /></div>
+          ) : plan && st.kind === 'canvas' && plan.spec ? (
+            <CanvasPlayer style={st} spec={plan.spec} />
+          ) : (
+            <div className="phone"><div className="empty">{plan ? (plan.needsAI ? 'Needs the AI director' : 'Preview shows after render') : 'Your short shows up here'}</div></div>
+          )}
+          {canRender && (
+            <div className="card" style={{ marginTop: 14 }}>
+              {!job && <button className="go" style={{ marginTop: 0 }} onClick={render}>Render MP4</button>}
+              {job && job.state !== 'done' && job.state !== 'error' && job.state !== 'gone' && (
+                <>
+                  <div className="muted">{job.state === 'setting up' ? 'Setting up the render server…' : job.state === 'starting' ? 'Starting the render server…' : job.state === 'uploading' ? 'Uploading…' : `Rendering… ${job.pct || 0}%`}</div>
+                  <div className="bar"><i style={{ width: `${job.pct || 2}%` }} /></div>
+                </>
+              )}
+              {job?.state === 'done' && (
+                <div className="row" style={{ marginTop: 0 }}>
+                  <a className="go" style={{ textAlign: 'center', textDecoration: 'none', marginTop: 0 }} href={job.url} download>Download MP4</a>
+                  <span className="muted">{job.dur ? `${Number(job.dur).toFixed(1)}s` : ''} · rendered in {job.secs}s</span>
+                </div>
+              )}
+              {(job?.state === 'error' || job?.state === 'gone') && <div className="note">{job.message || 'The render failed.'}</div>}
+            </div>
           )}
         </section>
       </div>
-      <div className="foot">CODEREEL · HYPERFRAMES + GSAP + CODE-MADE SOUND · RENDERED ON VERCEL SANDBOX</div>
+      <div className="foot">CodeReel · styles from code kits · Bite Force, Mind Explained, Pixel Mechanics draw in code · Blender styles render 3D sets · AI-picture styles use an image model</div>
     </main>
   );
 }

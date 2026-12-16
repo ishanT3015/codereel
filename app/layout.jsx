@@ -1,13 +1,11 @@
-import '@fontsource/anton/400.css';
-import '@fontsource/inter-tight/400.css';
-import '@fontsource/inter-tight/600.css';
-import '@fontsource/inter-tight/800.css';
-import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/900.css';
 import './globals.css';
 
 export const metadata = {
-  title: 'CodeReel — type an idea, get a full-code edit',
-  description: 'Prompt to 9:16 edit. Every frame made by code.',
+  title: 'CodeReel — pick a style, type an idea, get a short',
+  description: 'Prompt to finished 9:16 short, made from code kits.',
 };
 
 export default function RootLayout({ children }) {

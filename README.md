@@ -1,42 +1,23 @@
 # CodeReel
 
-Type an idea, get a 9:16 edit where every frame is made by code: kinetic typography, hits, flashes, camera shake, light leaks, and code-made music and sound effects. No AI video, no stock footage.
+Pick a style, type an idea, get a finished 9:16 short. Every style is a kit in `kits/<id>/`.
 
-```
-prompt ─► director (AI via Vercel AI Gateway, or the built-in rules) ─► plan.json
-plan.json ─► live preview in the browser (GSAP timeline + generated audio)
-plan.json ─► Vercel Sandbox worker ─► HyperFrames render (headless Chrome + FFmpeg) ─► MP4 on Vercel Blob
-```
+| Style | Kind | How it's made |
+|---|---|---|
+| Bite Force | code | the kit's canvas engine draws every frame; sound is synthesized |
+| Mind Explained | code | canvas engine (glowing figures, captions, charts) |
+| Pixel Mechanics | code | pixel-art canvas engine (cutaway mechanisms) |
+| Cartoon Story | Blender 3D | the kit's `render_shorts.py` renders lit 3D sets in Blender, `assemble.py` adds narration + captions |
+| Blocky Town | Blender 3D | same Blender script with toy-block characters |
+| Story Toon, Ricks Clips, Zack D, PS2 Sitcom, Mildly | AI pictures | the kit writes the story + one picture prompt per shot; an image model makes the pictures; the kit's assembler adds narration + captions |
 
-## Pieces
+## How a video is made
+1. `POST /api/plan {style, prompt, seconds}` — the AI director (Claude via Vercel AI Gateway) follows that kit's `SKILL.md` and example to write the kit's own spec for the prompt. With the AI director off, Bite Force is still built from the prompt (built-in animal table); the other styles say so and offer their sample.
+2. The browser previews code styles live with the kit's engine (`public/kits/<id>/engine`, copied at build).
+3. `POST /api/render {plan}` starts a Vercel Sandbox render server (snapshot in `WORKER_SNAPSHOT_ID`). Code styles: Chrome draws frames → ffmpeg. Blender styles: shots are split across up to 6 servers, part 0 adds Kokoro narration and runs the kit assembler. AI-picture styles: AI Gateway images → Kokoro narration → kit assembler. The MP4 goes to Vercel Blob.
 
-| Path | What it is |
-|---|---|
-| `app/` | Next.js site: prompt page, `/api/plan`, `/api/compose` (preview), `/api/render` + `/api/render/[id]` (MP4 jobs) |
-| `engine/compile.mjs` | plan → one HyperFrames composition (HTML) |
-| `engine/runtime/` | the in-page runtime (`cr.js`), styles, preview player |
-| `engine/sound.mjs`, `engine/audio/` | music presets + sound effects, rendered to WAV on the plan's beat grid |
-| `engine/director/` | `llm.mjs` (AI director prompt) and `rules.mjs` (built-in director) |
-| `engine/packs/` | look presets: `discipline`, `neon`, `clean`, `luxe` |
-| `engine/validate.mjs` | cleans any plan so it always compiles |
-| `bin/make.mjs` | CLI: plan → project folder → MP4 |
-| `worker/` | sandbox setup script and the render job |
+## Env
+`BLOB_READ_WRITE_TOKEN`, `WORKER_SNAPSHOT_ID`, `WORKER_DIR`, `WORKER_REPO`. AI director + image model need AI Gateway enabled on the Vercel account (optional `AI_MODEL`, `IMAGE_MODEL`).
 
-## Local use
-
-```bash
-npm install && npm i --no-save hyperframes@0.10.46
-node bin/make.mjs engine/examples/discipline.json --render out.mp4
-npm run dev
-```
-
-## Environment (Vercel project)
-
-- `BLOB_READ_WRITE_TOKEN` — added by the connected Blob store
-- `WORKER_SNAPSHOT_ID` — sandbox snapshot with Chrome, FFmpeg and this repo installed (renders start in seconds). Without it, each render sets the worker up from the GitHub repo first (a few minutes).
-- `WORKER_DIR` — where the repo lives inside the sandbox (default `/vercel/sandbox`)
-- AI director: works automatically through AI Gateway once it is enabled for the team; `DIRECTOR_MODEL` picks the model (default `anthropic/claude-sonnet-5.5`).
-
-## Plan format
-
-See `engine/director/llm.mjs` for the full layer reference and `engine/examples/` for complete plans.
+## Local
+`npm install && npm run dev`. Render one code-style spec locally: `node worker/canvas.mjs bite-force kits/bite-force/examples/old-phone.json out.mp4`.
