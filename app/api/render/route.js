@@ -18,9 +18,20 @@ function check(plan) {
   return null;
 }
 
+// Vercel answers 402 when the plan's sandbox time is used up; say that plainly instead of a raw error
+function failed(e) {
+  const m = String(e?.message || e);
+  if (/usage limit|status code 402|upgrade to a pro plan/i.test(m)) {
+    const d = m.match(/reset on (\d{4}-\d{2}-\d{2})/);
+    const when = d ? new Date(d[1] + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'the start of next month';
+    return Response.json({ limit: true, error: `The render servers are out of free time for this month (Vercel Hobby limit). They come back on ${when}, or right away if the Vercel team moves to Pro. Code styles can still be saved with "Save video", which records in your browser.` }, { status: 503 });
+  }
+  return Response.json({ error: m.slice(0, 400) }, { status: 500 });
+}
+
 export async function POST(req) {
   try { const { plan } = await req.json(); return await start(plan); }
-  catch (e) { return Response.json({ error: String(e?.message || e).slice(0, 400) }, { status: 500 }); }
+  catch (e) { return failed(e); }
 }
 
 // quick checks: /api/render?style=bite-force&sample=1  or  /api/render?style=bite-force&prompt=...
@@ -31,7 +42,7 @@ export async function GET(req) {
     const plan = q.get('prompt') ? await writePlan({ style, prompt: q.get('prompt'), seconds: Number(q.get('seconds')) || 30 })
       : { style, kind: STYLE[style].kind, director: 'sample', spec: sample(style), script: q.get('script') || undefined };
     return await start(plan);
-  } catch (e) { return Response.json({ error: String(e?.message || e).slice(0, 400) }, { status: 500 }); }
+  } catch (e) { return failed(e); }
 }
 
 // split shots into n groups with about the same number of frames each
