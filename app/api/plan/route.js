@@ -6,8 +6,16 @@ import { compilePlan } from '../../../engine/compile.mjs';
 export const runtime = 'nodejs';
 export const maxDuration = 120;
 
+export async function GET(req) {
+  const q = new URL(req.url).searchParams;
+  return handle({ prompt: q.get('prompt'), style: q.get('style') || 'auto', seconds: q.get('seconds') || 15, director: q.get('director') || 'auto' });
+}
+
 export async function POST(req) {
-  const body = await req.json().catch(() => ({}));
+  return handle(await req.json().catch(() => ({})));
+}
+
+async function handle(body) {
   const prompt = String(body.prompt || '').trim().slice(0, 1200);
   const style = String(body.style || 'auto');
   const seconds = Math.max(8, Math.min(30, Number(body.seconds) || 15));

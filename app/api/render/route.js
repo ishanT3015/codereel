@@ -5,9 +5,27 @@ import { compilePlan } from '../../../engine/compile.mjs';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+import fs from 'node:fs';
+import path from 'node:path';
+
+export async function GET(req) {
+  const ex = new URL(req.url).searchParams.get('example');
+  if (!ex || !/^[a-z-]+$/.test(ex)) return Response.json({ error: 'use ?example=discipline' }, { status: 400 });
+  const plan = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'engine/examples', ex + '.json'), 'utf8'));
+  return start(plan);
+}
+
 export async function POST(req) {
   try {
     const { plan } = await req.json();
+    return start(plan);
+  } catch (e) {
+    return Response.json({ error: String(e?.message || e).slice(0, 400) }, { status: 500 });
+  }
+}
+
+async function start(plan) {
+  try {
     const p = validatePlan(plan);
     compilePlan(p, { mode: 'render' });
     const snap = process.env.WORKER_SNAPSHOT_ID;
