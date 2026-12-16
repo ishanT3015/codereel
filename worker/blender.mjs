@@ -44,9 +44,11 @@ export async function renderBlenderPart({ plan, job, part, parts, shots }, { sta
       { onLine: (l) => { if (/Saved: '.*\/frames\//.test(l)) { done++; if (done % 4 === 0) prog(); } } });
     const clip = path.join(work, 'out', 'clips', String(k).padStart(2, '0') + '.mp4');
     if (!fs.existsSync(clip)) throw new Error(`shot ${k} produced no clip`);
-    // Ubuntu's Blender has no OpenImageDenoise, so clean the path-tracing grain here (spatial + light temporal)
+    // Ubuntu's Blender has no OpenImageDenoise, so the kit's use_denoising does nothing and Cycles grain stays.
+    // Non-local means cleans it (tested against hqdn3d, fftdnoiz and 48 spp: only nlmeans gets flat walls and faces
+    // without smearing eyes and outlines). About 0.2 s per frame at 432x768.
     const clean = clip.replace(/\.mp4$/, '.clean.mp4');
-    await run('ffmpeg', ['-y', '-v', 'error', '-i', clip, '-vf', 'hqdn3d=7:6:6:5,unsharp=5:5:0.35:5:5:0', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', clean]);
+    await run('ffmpeg', ['-y', '-v', 'error', '-i', clip, '-vf', process.env.BLENDER_DENOISE || 'nlmeans=s=10:p=7:pc=5:r=15:rc=9', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', clean]);
     await put(`jobs/${job}/clips/${String(k).padStart(2, '0')}.mp4`, fs.readFileSync(clean), { access: 'public', contentType: 'video/mp4', addRandomSuffix: false, allowOverwrite: true, token });
     prog();
   }
