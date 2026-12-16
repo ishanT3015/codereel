@@ -38,7 +38,7 @@ async function start(plan) {
     const app = process.env.WORKER_DIR || '/vercel/sandbox';
     const id = `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     const gitSource = { type: 'git', url: process.env.WORKER_REPO || 'https://github.com/ishanT3015/codereel.git', depth: 1 };
-    const base = { name: id, persistent: false, resources: { vcpus: 4 }, timeout: 25 * 60 * 1000 };
+    const base = { name: id, persistent: false, resources: { vcpus: 4 }, timeout: 8 * 60 * 1000 } // a render takes ~90 s; a job left unpolled shuts itself down after 8 min;
     let sb, fromSnap = !!snap;
     try {
       sb = await Sandbox.create({ ...base, source: snap ? { type: 'snapshot', snapshotId: snap } : gitSource });
