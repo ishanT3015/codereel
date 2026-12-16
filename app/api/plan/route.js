@@ -8,7 +8,7 @@ function samplePlan(style) {
   const st = STYLE[style];
   const s = sample(style);
   if (st.kind === 'ai') return { style, kind: st.kind, director: 'sample', script: s, note: 'Sample story from the kit. Pictures for this style come from an image model, which needs the AI director on.' };
-  return { style, kind: st.kind, director: 'sample', spec: s, note: "This style's own sample." };
+  return { style, kind: st.kind, director: 'sample', spec: s, script: st.sampleScript, note: "This style's own sample." };
 }
 
 async function handle({ style, prompt, seconds, useSample }) {
