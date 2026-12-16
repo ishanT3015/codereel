@@ -1,0 +1,19 @@
+{
+  "name": "the-raise",
+  "format": "square",
+  "lines": [
+    {"speaker": "MAYA",  "shot": "medium, Maya holding a report",            "text": "You missed every deadline this year.",   "clip": "shots/01.mp4", "audio": "voice/01.mp3"},
+    {"speaker": "REX",   "shot": "close-up, Rex adjusts sunglasses",         "text": "Deadlines are a suggestion.",            "clip": "shots/02.mp4", "audio": "voice/02.mp3"},
+    {"speaker": "GRANT", "shot": "close-up, Grant fingers steepled",         "text": "Mm. Bold suggestion.",                   "clip": "shots/03.mp4", "audio": "voice/03.mp3"},
+    {"speaker": "MAYA",  "shot": "medium, Maya slams the report",            "text": "He took forty sick days!",               "clip": "shots/04.mp4", "audio": "voice/04.mp3"},
+    {"speaker": "REX",   "shot": "medium, Rex shrugs",                       "text": "I was sick of working.",                 "clip": "shots/05.mp4", "audio": "voice/05.mp3"},
+    {"speaker": "GRANT", "shot": "close-up, Grant nods slowly",              "text": "Mm. Honest.",                            "clip": "shots/06.mp4", "audio": "voice/06.mp3"},
+    {"speaker": "MAYA",  "shot": "close-up, Maya furious",                   "text": "He expensed a jet ski!",                 "clip": "shots/07.mp4", "audio": "voice/07.mp3"},
+    {"speaker": "REX",   "shot": "medium, Rex points out the window",        "text": "Client meeting. On the lake.",           "clip": "shots/08.mp4", "audio": "voice/08.mp3"},
+    {"speaker": "GRANT", "shot": "close-up, Grant",                          "text": "Mm. Did we get the client?",             "clip": "shots/09.mp4", "audio": "voice/09.mp3"},
+    {"speaker": "REX",   "shot": "close-up, Rex smiles",                     "text": "We got a jet ski.",                      "clip": "shots/10.mp4", "audio": "voice/10.mp3"},
+    {"speaker": "GRANT", "shot": "medium, Grant stands",                     "text": "Then he gets a raise.",                  "clip": "shots/11.mp4", "audio": "voice/11.mp3"},
+    {"speaker": "MAYA",  "shot": "close-up, Maya speechless",                "text": "A RAISE?!",                              "clip": "shots/12.mp4", "audio": "voice/12.mp3"},
+    {"speaker": "PRIYA", "shot": "wide, Priya at the door with a coffee mug","text": "He wrote the review system.",            "clip": "shots/13.mp4", "audio": "voice/13.mp3"}
+  ]
+}

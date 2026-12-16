@@ -4,30 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/copy-assets.mjs",
+    "prebuild": "node scripts/copy-kits.mjs",
     "build": "next build",
-    "dev": "node scripts/copy-assets.mjs && next dev",
-    "start": "next start",
-    "make": "node bin/make.mjs"
+    "dev": "node scripts/copy-kits.mjs && next dev",
+    "start": "next start"
   },
   "dependencies": {
-    "@fontsource/anton": "^5.2.0",
-    "@fontsource/archivo-black": "^5.2.0",
-    "@fontsource/bebas-neue": "^5.2.0",
-    "@fontsource/instrument-serif": "^5.2.0",
-    "@fontsource/inter-tight": "^5.2.0",
-    "@fontsource/jetbrains-mono": "^5.2.0",
-    "@fontsource/noto-sans-jp": "^5.2.0",
-    "@fontsource/space-grotesk": "^5.2.0",
-    "@fontsource/unbounded": "^5.2.0",
     "@vercel/blob": "^2.9.0",
     "@vercel/oidc": "^6.0.1",
     "@vercel/sandbox": "^5.3.1",
-    "gsap": "^3.15.1",
     "next": "16.5.2",
-    "opentype.js": "^1.3.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@fontsource/inter": "^5.2.0",
+    "puppeteer-core": "^24.0.0"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

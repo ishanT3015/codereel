@@ -1,0 +1,320 @@
+{
+ "name": "last-minute",
+ "handle": "yourhandle",
+ "scenes": [
+  {
+   "caption": "Why do you only work",
+   "set": "room",
+   "dur": 1.6,
+   "actors": [
+    {
+     "x": 0.38,
+     "face": "sleepy",
+     "label": "YOU",
+     "phone": true,
+     "arm": "up"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "x": 0.72,
+     "y": 0.64,
+     "laptop": true,
+     "back": true
+    }
+   ]
+  },
+  {
+   "caption": "at the last minute?",
+   "accent_words": [
+    "last",
+    "minute?"
+   ],
+   "set": "room",
+   "dur": 1.6,
+   "cut": true,
+   "actors": [
+    {
+     "x": 0.38,
+     "face": "shock",
+     "label": "YOU",
+     "enter": "none"
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "x": 0.72,
+     "y": 0.47,
+     "red": true,
+     "speed": 9
+    }
+   ]
+  },
+  {
+   "caption": "You had two weeks",
+   "set": "plain",
+   "dur": 1.6,
+   "actors": [
+    {
+     "x": 0.5,
+     "face": "smile",
+     "label": "YOU"
+    }
+   ],
+   "props": [
+    {
+     "type": "counter",
+     "x": 0.5,
+     "y": 0.4,
+     "value": 14,
+     "label": "DAYS LEFT"
+    }
+   ]
+  },
+  {
+   "caption": "and you did nothing",
+   "set": "room",
+   "dur": 1.5,
+   "actors": [
+    {
+     "x": 0.45,
+     "face": "bored",
+     "phone": true,
+     "arm": "up",
+     "label": "YOU"
+    }
+   ],
+   "props": [
+    {
+     "type": "text",
+     "x": 0.75,
+     "y": 0.5,
+     "text": "SCROLL",
+     "size": 70,
+     "delay": 0.3
+    }
+   ]
+  },
+  {
+   "caption": "Then the night before",
+   "set": "night",
+   "dur": 1.6,
+   "actors": [
+    {
+     "x": 0.3,
+     "face": "shock",
+     "label": "YOU",
+     "shake": true
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "x": 0.75,
+     "y": 0.6,
+     "red": true,
+     "speed": 14
+    }
+   ]
+  },
+  {
+   "caption": "you write 4,000 words",
+   "accent_words": [
+    "4,000"
+   ],
+   "set": "office",
+   "dur": 2.0,
+   "actors": [
+    {
+     "x": 0.35,
+     "face": "annoyed",
+     "label": "YOU",
+     "shake": true
+    }
+   ],
+   "props": [
+    {
+     "type": "counter",
+     "x": 0.68,
+     "y": 0.4,
+     "value": 4000,
+     "label": "WORDS",
+     "size": 140,
+     "count": 1.6
+    },
+    {
+     "type": "motion",
+     "x": 0.3,
+     "y": 0.62
+    }
+   ]
+  },
+  {
+   "caption": "It's not laziness",
+   "set": "plain",
+   "dur": 1.5,
+   "actors": [
+    {
+     "x": 0.5,
+     "face": "sad",
+     "label": "YOU"
+    }
+   ],
+   "props": [
+    {
+     "type": "stamp",
+     "x": 0.5,
+     "y": 0.4,
+     "text": "LAZY?",
+     "delay": 0.2
+    }
+   ]
+  },
+  {
+   "caption": "In 1955, a writer named Parkinson noticed",
+   "accent_words": [
+    "1955,"
+   ],
+   "set": "plain",
+   "dur": 2.2,
+   "actors": [
+    {
+     "x": 0.5,
+     "face": "neutral",
+     "hair": "glasses",
+     "tone": "grey"
+    }
+   ],
+   "props": [
+    {
+     "type": "tag",
+     "x": 0.5,
+     "y": 0.42,
+     "text": "ESSAY · 1955"
+    }
+   ]
+  },
+  {
+   "caption": "work expands to fill the time you give it",
+   "accent_words": [
+    "expands"
+   ],
+   "set": "plain",
+   "dur": 2.4,
+   "props": [
+    {
+     "type": "bars",
+     "x": 0.5,
+     "y": 0.64,
+     "values": [
+      1,
+      0.32
+     ],
+     "labels": [
+      "TIME GIVEN",
+      "TIME NEEDED"
+     ],
+     "title": "SAME TASK"
+    }
+   ]
+  },
+  {
+   "caption": "Your brain saves its energy",
+   "set": "plain",
+   "dur": 1.8,
+   "props": [
+    {
+     "type": "brain",
+     "x": 0.5,
+     "y": 0.52,
+     "speed": 0.6
+    }
+   ]
+  },
+  {
+   "caption": "until the deadline feels real",
+   "accent_words": [
+    "real"
+   ],
+   "set": "plain",
+   "dur": 1.9,
+   "props": [
+    {
+     "type": "brain",
+     "x": 0.5,
+     "y": 0.52,
+     "accent": true,
+     "speed": 6
+    }
+   ]
+  },
+  {
+   "caption": "So give yourself a fake deadline",
+   "accent_words": [
+    "fake"
+   ],
+   "set": "room",
+   "dur": 2.0,
+   "actors": [
+    {
+     "x": 0.35,
+     "face": "happy",
+     "arm": "cheer",
+     "label": "YOU"
+    }
+   ],
+   "props": [
+    {
+     "type": "tag",
+     "x": 0.7,
+     "y": 0.42,
+     "text": "DUE: TODAY",
+     "accent": true,
+     "delay": 0.3
+    }
+   ]
+  },
+  {
+   "caption": "and watch what happens",
+   "set": "hall",
+   "dur": 2.0,
+   "actors": [
+    {
+     "x": 0.15,
+     "face": "smile",
+     "label": "YOU",
+     "walk": {
+      "to": 0.82
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "path",
+     "points": [
+      [
+       0.12,
+       0.5
+      ],
+      [
+       0.38,
+       0.45
+      ],
+      [
+       0.62,
+       0.52
+      ],
+      [
+       0.88,
+       0.46
+      ]
+     ],
+     "draw": 1.6,
+     "back": true
+    }
+   ]
+  }
+ ]
+}

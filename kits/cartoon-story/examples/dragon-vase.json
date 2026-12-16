@@ -1,0 +1,54 @@
+{
+  "name": "dragon-vase",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "engine": "EEVEE",
+  "samples": 32,
+  "characters": {
+    "inventor": {"body": "#2A3F8F", "trim": "#E3B341", "hat": "scholar"},
+    "emperor": {"body": "#5A1E2A", "trim": "#E3B341", "hat": "crown_board", "height": 1.05},
+    "guard": {"body": "#B3262C", "trim": "#8E9399", "hat": "helmet"}
+  },
+  "sets": {
+    "throne_room": {
+      "world": "interior",
+      "props": [
+        {"type": "throne", "at": [0, 4.2, 0], "scale": 1.2},
+        {"type": "column", "at": [-3.5, 3, 0], "height": 5},
+        {"type": "column", "at": [3.5, 3, 0], "height": 5},
+        {"type": "banner", "at": [-2, 5.7, 0]},
+        {"type": "banner", "at": [2, 5.7, 0]},
+        {"type": "candles", "at": [-1.8, 3.2, 0], "glow": 1.5},
+        {"type": "candles", "at": [1.8, 3.2, 0], "glow": 1.5},
+        {"type": "vase", "at": [1.4, 0.8, 0]}
+      ]
+    },
+    "village_sunset": {
+      "world": "sunset",
+      "props": [
+        {"type": "hill", "at": [0, 18, 0]},
+        {"type": "house", "at": [-3, 7, 0], "turn": 15},
+        {"type": "house", "at": [3.5, 9, 0], "turn": -10, "color": "#D9C49A"},
+        {"type": "tree", "at": [-1, 4, 0]},
+        {"type": "tree", "at": [2, 5, 0], "scale": 0.8}
+      ]
+    }
+  },
+  "shots": [
+    {"set": "throne_room", "duration": 2.2,
+     "cast": [{"who": "inventor", "at": [0.3, 0.6, 0], "face": "smug", "turn": 20}],
+     "camera": {"type": "push_in", "target": "inventor", "distance": 3.6, "height": 1.6, "angle": -15}},
+    {"set": "throne_room", "duration": 1.6,
+     "cast": [{"who": "inventor", "at": [0.3, 0.6, 0], "face": "neutral", "turn": 20}],
+     "camera": {"type": "orbit", "target": [1.4, 0.8, 1.35], "distance": 1.6, "height": 1.5, "degrees": 40, "dof": true}},
+    {"set": "throne_room", "duration": 2.0,
+     "cast": [{"who": "emperor", "at": [0, 3.6, 0.85], "face": "angry"},
+              {"who": "guard", "at": [-1.2, 3.2, 0], "face": "angry", "turn": 10},
+              {"who": "guard", "at": [1.2, 3.2, 0], "face": "angry", "turn": -10}],
+     "camera": {"type": "push_in", "target": "emperor", "distance": 6, "height": 2.2, "amount": 0.25}},
+    {"set": "village_sunset", "duration": 2.0,
+     "cast": [{"who": "guard", "at": [0, 1, 0], "face": "shocked"}],
+     "anim": [{"who": "guard", "action": "tremble"}],
+     "camera": {"type": "crane_up", "target": "guard", "distance": 4, "height": 1.2, "rise": 1.0}}
+  ]
+}

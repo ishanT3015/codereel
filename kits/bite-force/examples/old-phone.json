@@ -1,0 +1,26 @@
+{
+  "name": "who-can-break-the-old-phone",
+  "title": "WHICH ANIMAL CAN\nBREAK THE OLD PHONE?",
+  "subtitle": "9 animals · 1 winner",
+  "cta": "Comment who you think wins next",
+  "round_seconds": 3.2,
+  "objects": [
+    {"name": "Walnut", "emoji": "🌰", "breaks_at": 70, "colors": ["#8B5A2B", "#C68E4E", "#5C3A1A"]},
+    {"name": "Glass bottle", "emoji": "🍾", "breaks_at": 140, "colors": ["#3E8E5A", "#A8E0B8", "#FFFFFF"]},
+    {"name": "Coffee mug", "emoji": "☕", "breaks_at": 230, "colors": ["#FFFFFF", "#E2D6C8", "#B04A3A"]},
+    {"name": "Brick", "emoji": "🧱", "breaks_at": 380, "colors": ["#C2502E", "#8E3A22", "#E0A080"]},
+    {"name": "Bowling ball", "emoji": "🎳", "breaks_at": 540, "colors": ["#3A4FD0", "#1E2A80", "#9AA8FF"]},
+    {"name": "Old phone", "emoji": "📱", "breaks_at": 1500, "colors": ["#2B2B2B", "#5A5A5A", "#6FD0FF"]}
+  ],
+  "animals": [
+    {"name": "Human", "force": 75, "color": "#E8B48A", "snout": 0.55, "teeth": 0.7},
+    {"name": "Dog", "force": 150, "color": "#A0703F", "snout": 0.8},
+    {"name": "Wolf", "force": 180, "color": "#8E949C", "snout": 0.85},
+    {"name": "Lion", "force": 295, "color": "#D8A55A", "snout": 0.75},
+    {"name": "Hyena", "force": 500, "color": "#C9A46A", "snout": 0.75},
+    {"name": "Gorilla", "force": 590, "color": "#3A3A3A", "snout": 0.6},
+    {"name": "Hippo", "force": 820, "color": "#B07A8A", "snout": 0.7, "teeth": 1.4},
+    {"name": "Saltwater croc", "force": 1680, "color": "#6E8A3E", "snout": 1.2},
+    {"name": "T. rex", "force": 3600, "color": "#3E7A4A", "snout": 1.05, "teeth": 1.5, "est": true}
+  ]
+}
